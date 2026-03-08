@@ -1,0 +1,896 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8c69643b-cf80-4e54-8b2d-4ddda07d2820",
+              "name": "domain",
+              "value": "crowdly.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ef707919-191f-4793-8aad-b3321a3af7b1",
+      "name": "Set Domain",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -208,
+        592
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n \"api_key\":\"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\",\n \"query\":\"Research products of {{$json.domain}}\",\n \"search_depth\":\"advanced\",\n \"include_answer\":true\n}",
+        "options": {}
+      },
+      "id": "283f861f-6e98-4d28-812d-c4ff3a7303d1",
+      "name": "Tavily Product Research",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        32,
+        480
+      ],
+      "typeVersion": 4.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "b450f923-17ea-4445-b972-f374455924fa",
+      "name": "Tavily ICP Research",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        32,
+        688
+      ],
+      "typeVersion": 4.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"openai/gpt-4o-mini\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a product analyst.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Explain the value proposition and uniqueness of this product: {{$node['Tavily Product Research'].json.answer}}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "1599f4d4-3575-4253-b908-fc2d2c0b3b66",
+      "name": "Value Proposition AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        256,
+        496
+      ],
+      "typeVersion": 4.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  model: \"openai/gpt-4o-mini\",\n  messages: [\n    {\n      role: \"system\",\n      content: \"You are a social media marketing expert.\"\n    },\n    {\n      role: \"user\",\n      content: \"Create 5 social media ad ideas for this product: \" + $node[\"Value Proposition AI\"].json.choices[0].message.content\n    }\n  ]\n}\n}}",
+        "options": {}
+      },
+      "id": "b4c19382-bc13-4cf5-b903-3e9fa6834519",
+      "name": "Generate Ads",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        480,
+        592
+      ],
+      "typeVersion": 4.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  model: \"openai/gpt-4o-mini\",\n  messages: [\n    {\n      role: \"system\",\n      content: \"You are a professional video ad storyboard creator.\"\n    },\n    {\n      role: \"user\",\n      content: \"Create a 30 second video ad storyboard with 5 scenes based on these ad ideas: \" + $node[\"Generate Ads\"].json.choices[0].message.content\n    }\n  ]\n}\n}}",
+        "options": {}
+      },
+      "id": "8f23af6a-1e9f-4818-9c6a-acfbabcf2e22",
+      "name": "Storyboard Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        704,
+        592
+      ],
+      "typeVersion": 4.4
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1XmAziW7Kx4XxU_ZWLfKNCjOORzYX6B82vte_Wc0R8eA",
+          "mode": "list",
+          "cachedResultName": "AI_Marketing_Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XmAziW7Kx4XxU_ZWLfKNCjOORzYX6B82vte_Wc0R8eA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XmAziW7Kx4XxU_ZWLfKNCjOORzYX6B82vte_Wc0R8eA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Domain": "={{$node[\"Set Domain\"].json.domain}}",
+            "Product": "={{$node[\"Tavily Product Research\"].json.answer}}",
+            "ICP": "=",
+            "Storyboard": "={{$node[\"Storyboard Generator\"].json.choices[0].message.content}}",
+            "Ad Idea": "={{$node[\"Generate Ads\"].json.choices[0].message.content}}",
+            "Date": "={{$now}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Domain",
+              "displayName": "Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product",
+              "displayName": "Product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ICP",
+              "displayName": "ICP",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pain Points",
+              "displayName": "Pain Points",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Ad Idea",
+              "displayName": "Ad Idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Storyboard",
+              "displayName": "Storyboard",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "483add2a-1422-42f9-825d-552841faeed4",
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        4144,
+        592
+      ],
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wTS4NXrLYvHsuIz2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "image/png"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  \"inputs\": $node[\"Storyboard Generator\"].json.choices[0].message.content + \" cinematic marketing scene, ultra realistic lighting\"\n}\n}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        896,
+        592
+      ],
+      "id": "3d1008d4-ca93-4bed-bfe9-c753a5191036",
+      "name": "Scene Prompt Generator"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://queue.fal.run/fal-ai/ltx-2/text-to-video",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Key 822f7eb5-7d34-4f5e-b18e-bd50ec70dae1:3a104d50fbacae25034c70b66dc65e51"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  prompt: $node[\"Storyboard Generator\"].json.choices[0].message.content + \" Scene 1: introduce the product in a modern office, cinematic marketing video\",\n  duration: 10,\n  aspect_ratio: \"16:9\"\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1136,
+        592
+      ],
+      "id": "4637d3bf-77c4-4b8c-b25e-b2e93b8ac25d",
+      "name": "Start Video Generation"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://queue.fal.run/fal-ai/ltx-2/text-to-video",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Key 822f7eb5-7d34-4f5e-b18e-bd50ec70dae1:3a104d50fbacae25034c70b66dc65e51"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  prompt: $node[\"Storyboard Generator\"].json.choices[0].message.content + \" Scene 2: the character demonstrating the product outdoors, cinematic marketing video\",\n  duration: 10,\n  aspect_ratio: \"16:9\"\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1344,
+        592
+      ],
+      "id": "198039a5-4537-4683-ae1f-0088cfa0511b",
+      "name": "Check Render Status"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://queue.fal.run/fal-ai/ltx-2/text-to-video",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Key 822f7eb5-7d34-4f5e-b18e-bd50ec70dae1:3a104d50fbacae25034c70b66dc65e51"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  prompt: $node[\"Storyboard Generator\"].json.choices[0].message.content + \" Scene 3: product close-up and final call to action, cinematic marketing video\",\n  duration: 10,\n  aspect_ratio: \"16:9\"\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1552,
+        592
+      ],
+      "id": "c4ae4ee9-d0c0-4108-8763-0e6ffce33deb",
+      "name": "Fetch Generated Video"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1872,
+        576
+      ],
+      "id": "fe572f1f-f29f-4a50-8cdc-d44ac8555e27",
+      "name": "Combine Video Clips"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2080,
+        592
+      ],
+      "id": "9a9b85a0-0f16-482c-8d07-03f3309d26d1",
+      "name": "Wait for Video Render",
+      "webhookId": "b89e917f-582a-47ff-963f-2caaa90b6acf"
+    },
+    {
+      "parameters": {
+        "url": "={{$json[\"status_url\"]}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Key 9617afc7-ec40-478c-aee2-9b2a1396eab2:073f2b47541d99cf6a01d41b29603a18"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2336,
+        592
+      ],
+      "id": "8ecdbc00-02a4-4493-ba90-22f83c56a31b",
+      "name": "Start Video Render"
+    },
+    {
+      "parameters": {
+        "url": "={{$json[\"response_url\"]}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Key 822f7eb5-7d34-4f5e-b18e-bd50ec70dae1:3a104d50fbacae25034c70b66dc65e51"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2512,
+        592
+      ],
+      "id": "c045dc4a-0f8e-4d88-89fd-fa0d51340978",
+      "name": "Check Render Queue"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "destinationKey": "json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        2704,
+        592
+      ],
+      "id": "cda43432-2627-4bca-99fc-f3cef052f919",
+      "name": "Extract Video Metadata"
+    },
+    {
+      "parameters": {
+        "url": "={{$json[\"json\"][\"video\"][\"url\"]}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2896,
+        592
+      ],
+      "id": "a3de47f8-cfa4-4414-849f-72fba005488e",
+      "name": "Generate Final Video"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3088,
+        592
+      ],
+      "id": "2d751ba8-a8bf-49d1-99bb-ba8618b12c2d",
+      "name": "Combine Scene Data"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.shotstack.io/stage/render",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "mjcBfWcWLowOwsDRlDFdrIPYwR7GWAlsPfK6JKMv"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"timeline\": {\n    \"tracks\": [\n      {\n        \"clips\": [\n          {\n            \"asset\": {\n              \"type\": \"video\",\n              \"src\": \"{{$json.data[0].json.video.url}}\"\n            },\n            \"start\": 0,\n            \"length\": 10\n          },\n          {\n            \"asset\": {\n              \"type\": \"video\",\n              \"src\": \"{{$json.data[1].json.video.url}}\"\n            },\n            \"start\": 10,\n            \"length\": 10\n          },\n          {\n            \"asset\": {\n              \"type\": \"video\",\n              \"src\": \"{{$json.data[2].json.video.url}}\"\n            },\n            \"start\": 20,\n            \"length\": 10\n          }\n        ]\n      }\n    ]\n  },\n  \"output\": {\n    \"format\": \"mp4\",\n    \"resolution\": \"sd\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3264,
+        592
+      ],
+      "id": "96be0ddf-707b-417a-a7e1-cd2fa4b75081",
+      "name": "Submit Video Render Job"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.shotstack.io/stage/render/{{$json.response.id}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key ",
+              "value": "mjcBfWcWLowOwsDRlDFdrIPYwR7GWAlsPfK6JKMv"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3488,
+        592
+      ],
+      "id": "17df58d6-9820-42af-bc7d-017644928fb1",
+      "name": "Check Render Status1"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.response.url}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3696,
+        592
+      ],
+      "id": "44147e88-c3c4-4bf2-b786-110420d20908",
+      "name": "Download Rendered Video"
+    },
+    {
+      "parameters": {
+        "name": "ai-marketing-video.mp4",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "id": "d8281ae1-022d-44a8-8a0a-dae7ef3819e0",
+      "name": "Upload Video to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        3920,
+        592
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "291ElM73y1cjAdpI",
+          "name": "Google Drive account 2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Set Domain": {
+      "main": [
+        [
+          {
+            "node": "Tavily Product Research",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tavily ICP Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily Product Research": {
+      "main": [
+        [
+          {
+            "node": "Value Proposition AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Value Proposition AI": {
+      "main": [
+        [
+          {
+            "node": "Generate Ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Ads": {
+      "main": [
+        [
+          {
+            "node": "Storyboard Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Storyboard Generator": {
+      "main": [
+        [
+          {
+            "node": "Scene Prompt Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Google Sheets": {
+      "main": [
+        []
+      ]
+    },
+    "Scene Prompt Generator": {
+      "main": [
+        [
+          {
+            "node": "Start Video Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Video Generation": {
+      "main": [
+        [
+          {
+            "node": "Check Render Status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Combine Video Clips",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Check Render Status": {
+      "main": [
+        [
+          {
+            "node": "Fetch Generated Video",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Combine Video Clips",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Fetch Generated Video": {
+      "main": [
+        [
+          {
+            "node": "Combine Video Clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Video Clips": {
+      "main": [
+        [
+          {
+            "node": "Wait for Video Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Video Render": {
+      "main": [
+        [
+          {
+            "node": "Start Video Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Video Render": {
+      "main": [
+        [
+          {
+            "node": "Check Render Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Render Queue": {
+      "main": [
+        [
+          {
+            "node": "Extract Video Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Video Metadata": {
+      "main": [
+        [
+          {
+            "node": "Generate Final Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Final Video": {
+      "main": [
+        [
+          {
+            "node": "Combine Scene Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Scene Data": {
+      "main": [
+        [
+          {
+            "node": "Submit Video Render Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Video Render Job": {
+      "main": [
+        [
+          {
+            "node": "Check Render Status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Render Status1": {
+      "main": [
+        [
+          {
+            "node": "Download Rendered Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Rendered Video": {
+      "main": [
+        [
+          {
+            "node": "Upload Video to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Video to Drive": {
+      "main": [
+        [
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7abfe4d3b9cbfb6b4249045ee1bf4accd5b4e719b87581cbb15753f0376c0e6"
+  }
+}
