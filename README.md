@@ -1,5 +1,7 @@
 AI Marketing Video Generator (n8n Workflow)
 
+<img width="1596" height="828" alt="image" src="https://github.com/user-attachments/assets/506d644f-9664-4578-8de9-6d754f9a8808" />
+
 An automated AI-powered marketing content and video generation system built using n8n, Tavily API, OpenRouter AI, Fal AI, Google Drive, and Google Sheets.
 
 This workflow takes a website domain, performs market research, generates marketing content, creates an AI video advertisement, and automatically stores the results.
@@ -76,5 +78,6 @@ AI-generated marketing video showing brand advocacy and customer engagement.
 Stored Results
 
 Video saved to Google Drive
+
 
 Marketing data logged in Google Sheets
